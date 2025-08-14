@@ -37,7 +37,7 @@ export default function InvoicePreview({
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: "USD",
+      currency: "INR",
     }).format(amount);
   };
 
@@ -150,8 +150,16 @@ export default function InvoicePreview({
             </div>
         </div>
 
+        <div className="mt-8 border-t pt-6">
+            <h3 className="text-lg font-semibold text-primary mb-2">Bank Details</h3>
+            <p><span className="font-medium">Bank Name:</span> State Bank of India</p>
+            <p><span className="font-medium">Account Number:</span> 00700200014095</p>
+            <p><span className="font-medium">IFSC CODE:</span> SBIN03555261</p>
+        </div>
+
         <div className="mt-12 text-center text-muted-foreground text-sm">
             <p>Thank you for your business!</p>
+            {invoice.notes && <p className="mt-2">{invoice.notes}</p>}
         </div>
       </CardContent>
     </Card>

@@ -16,13 +16,16 @@ import {
 } from "@/components/ui/table";
 import { DatePicker } from "@/components/date-picker";
 import InvoicePreview from "@/components/invoice-preview";
+import { db } from "@/lib/firebase";
 import AISuggester from "@/components/ai-suggester";
 import { Download, PlusCircle, Sparkles, Trash2, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { addDoc, collection } from "firebase/firestore";
 
 const initialInvoiceData: InvoiceData = {
+
   business: {
     name: "",
     address: "",
@@ -129,10 +132,20 @@ export default function InvoiceCreator() {
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
             pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+
+            // Save invoice data to Firestore
+            try {
+              addDoc(collection(db, "invoices"), invoiceData);
+              toast({ title: "Invoice Saved!", description: `Invoice ${invoiceData.invoice.number} has been saved.` });
+            } catch (error) {
+              toast({ title: "Error Saving Invoice", description: "Could not save invoice to Firestore.", variant: "destructive" });
+              console.error("Error saving invoice to Firestore:", error);
+            }
             pdf.save(`invoice-${invoiceData.invoice.number}.pdf`);
         });
     }
   };
+
 
   if (!isMounted) {
     return null; // or a loading spinner
@@ -161,7 +174,12 @@ export default function InvoiceCreator() {
                 <Download className="mr-2" />
                 Download PDF
             </Button>
+            <Button onClick={() => window.print()} variant="outline" className="w-full sm:w-auto">
+
+                Print Invoice
+ </Button>
         </div>
+
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
@@ -279,7 +297,7 @@ export default function InvoiceCreator() {
                 <CardContent className="space-y-4">
                     <div className="flex justify-between items-center">
                         <Label>Subtotal</Label>
-                        <span>${subtotal.toFixed(2)}</span>
+                        <span>₹{subtotal.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center">
                         <Label htmlFor="tax-rate">Tax Rate (%)</Label>
@@ -287,11 +305,11 @@ export default function InvoiceCreator() {
                     </div>
                      <div className="flex justify-between items-center">
                         <Label>Tax Amount</Label>
-                        <span>${taxAmount.toFixed(2)}</span>
+                        <span>₹{taxAmount.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center font-bold text-lg">
                         <Label>Total</Label>
-                        <span>${total.toFixed(2)}</span>
+                        <span>₹{total.toFixed(2)}</span>
                     </div>
                 </CardContent>
             </Card>

@@ -86,3 +86,13 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* Add any global styles here */
+@media print {
+  body > *:not(#invoice-preview) {
+    display: none !important;
+  }
+  #invoice-preview {
+    display: block !important;
+  }
+}
